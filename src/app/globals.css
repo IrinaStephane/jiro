@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3eee4;
+  --paper-2: #e9e2d3;
+  --paper-3: #ddd4c1;
+  --ink: #17130e;
+  --muted: #5d5446;
+  --line: rgb(23 19 14 / 0.14);
+  --amber: #ffb224;
+  --amber-ink: #8a5000;
+  --plate: #14110c;
+  --plate-2: #221d16;
+  --plate-line: rgb(255 240 214 / 0.14);
+  --plate-text: #f6ecd9;
+  --plate-muted: #a89c87;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-paper-3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-plate: var(--plate);
+  --color-plate-2: var(--plate-2);
+  --color-plate-line: var(--plate-line);
+  --color-plate-text: var(--plate-text);
+  --color-plate-muted: var(--plate-muted);
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.on-plate :focus-visible,
+.on-plate:focus-visible {
+  outline-color: var(--plate-text);
+}
+
+/* Small uppercase label in the monospace face. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Map ---------- */
+
+.cell {
+  cursor: pointer;
+  stroke: var(--plate);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  transition:
+    fill 700ms var(--ease-out-quint),
+    fill-opacity 700ms var(--ease-out-quint);
+}
+.cell[data-status="on"] {
+  fill: var(--amber);
+}
+.cell[data-status="off"] {
+  fill: var(--plate-2);
+  fill-opacity: 1;
+}
+.cell:hover {
+  filter: brightness(1.14);
+}
+.on-plate .cell:focus-visible {
+  outline: none;
+  stroke: #fff8e8;
+  stroke-width: 3;
+}
+
+/* A bulb that dies: a short flicker when a quarter loses power. */
+.cell[data-status="off"][data-fresh="true"] {
+  animation: flicker 900ms steps(1, end) 1;
+}
+@keyframes flicker {
+  0% { fill: var(--amber); }
+  18% { fill: var(--plate-2); }
+  30% { fill: var(--amber); }
+  44% { fill: var(--plate-2); }
+  58% { fill: #7a5410; }
+  72% { fill: var(--plate-2); }
+}
+
+.cell-pending {
+  pointer-events: none;
+  animation: pending 1.6s ease-in-out infinite;
+}
+@keyframes pending {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+
+.cell-label {
+  pointer-events: none;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: fill 700ms var(--ease-out-quint);
+}
+
+/* ---------- Motion ---------- */
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--amber);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ping 2s var(--ease-out-quint) infinite;
+}
+.live-dot[data-connected="false"] {
+  background: var(--muted);
+}
+.live-dot[data-connected="false"]::after {
+  animation: none;
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(3.2); opacity: 0; }
+}
+
+.feed-row {
+  animation: feed-in 500ms var(--ease-out-quint) both;
+}
+@keyframes feed-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
